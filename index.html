@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажер: ГИБП при псориатическом артрите</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #f0f4f8 0%, #e6edf5 100%);
+    color: #2c3e50;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e6091 0%, #2980b9 100%);
+    color: #fff;
+    padding: 30px;
+    text-align: center;
+  }
+  .header h1 { font-size: 26px; margin-bottom: 8px; }
+  .header p { opacity: 0.9; font-size: 15px; }
+  .progress-bar {
+    height: 8px;
+    background: #e0e7ef;
+    width: 100%;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #27ae60, #2ecc71);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .content { padding: 30px; }
+  .case-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #7f8c8d;
+  }
+  .case-badge {
+    background: #e8f4f8;
+    color: #1e6091;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .case-title {
+    font-size: 22px;
+    color: #1e6091;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  .patient-card {
+    background: #f8fafc;
+    border-left: 4px solid #2980b9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+  }
+  .patient-card h3 {
+    color: #1e6091;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .patient-card p { font-size: 15px; }
+  .question {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    color: #2c3e50;
+  }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    background: #fff;
+    border: 2px solid #e0e7ef;
+    padding: 16px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .option:hover:not(.disabled) {
+    border-color: #2980b9;
+    background: #f0f7fc;
+    transform: translateX(4px);
+  }
+  .option.selected {
+    border-color: #2980b9;
+    background: #e8f4f8;
+  }
+  .option.correct {
+    border-color: #27ae60;
+    background: #e8f8f0;
+  }
+  .option.wrong {
+    border-color: #e74c3c;
+    background: #fdecea;
+  }
+  .option.disabled { cursor: default; }
+  .option-letter {
+    background: #2980b9;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+  .option.correct .option-letter { background: #27ae60; }
+  .option.wrong .option-letter { background: #e74c3c; }
+  .option-text { flex: 1; padding-top: 2px; }
+  .explanation {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 15px;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .explanation.show { display: block; }
+  .explanation.correct-exp {
+    background: #e8f8f0;
+    border-left: 4px solid #27ae60;
+  }
+  .explanation.wrong-exp {
+    background: #fdecea;
+    border-left: 4px solid #e74c3c;
+  }
+  .explanation h4 {
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .explanation.correct-exp h4 { color: #27ae60; }
+  .explanation.wrong-exp h4 { color: #e74c3c; }
+  .explanation strong { color: #1e6091; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .btn {
+    background: linear-gradient(135deg, #1e6091, #2980b9);
+    color: #fff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 20px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(41,128,185,0.3); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: #ecf0f1;
+    color: #2c3e50;
+  }
+  .btn-secondary:hover { background: #dfe6e9; box-shadow: none; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  .results-screen { display: none; }
+  .results-screen.show { display: block; }
+  .score-card {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, #1e6091, #2980b9);
+    color: #fff;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+  .score-big {
+    font-size: 56px;
+    font-weight: 800;
+    margin: 10px 0;
+  }
+  .score-label { font-size: 15px; opacity: 0.9; }
+  .score-message {
+    font-size: 18px;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  .analysis-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .analysis-item {
+    border: 1px solid #e0e7ef;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .analysis-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .analysis-header:hover { background: #f8fafc; }
+  .analysis-header.correct-h { border-left: 4px solid #27ae60; }
+  .analysis-header.wrong-h { border-left: 4px solid #e74c3c; }
+  .analysis-body {
+    padding: 0 18px;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    background: #f8fafc;
+  }
+  .analysis-body.open {
+    padding: 16px 18px;
+    max-height: 1000px;
+  }
+  .analysis-body p { margin-bottom: 8px; }
+  .analysis-body .your-answer { color: #e74c3c; }
+  .analysis-body .correct-answer { color: #27ae60; font-weight: 600; }
+  .arrow { transition: transform 0.3s; font-size: 12px; }
+  .arrow.open { transform: rotate(180deg); }
+  .start-screen { text-align: center; padding: 20px 0; }
+  .start-screen h2 { color: #1e6091; margin-bottom: 16px; font-size: 22px; }
+  .start-screen p { margin-bottom: 14px; color: #555; }
+  .start-screen ul {
+    text-align: left;
+    max-width: 500px;
+    margin: 20px auto;
+    list-style: none;
+  }
+  .start-screen li {
+    padding: 10px 0 10px 30px;
+    position: relative;
+  }
+  .start-screen li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #27ae60;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .hidden { display: none; }
+  @media (max-width: 600px) {
+    .content { padding: 20px; }
+    .header h1 { font-size: 20px; }
+    .case-title { font-size: 18px; }
+    .score-big { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🩺 Клинический тренажер</h1>
+    <p>Применение ГИБП/тсБПВП при псориатическом артрите</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="content">
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="start-screen">
+      <h2>Добро пожаловать!</h2>
+      <p>Этот тренажер поможет вам закрепить навыки назначения генно-инженерной биологической терапии при псориатическом артрите.</p>
+      <ul>
+        <li>6 клинических кейсов из реальной практики</li>
+        <li>Мгновенная обратная связь с обоснованием</li>
+        <li>Подробный анализ ваших ошибок в конце</li>
+        <li>Время прохождения: ~15 минут</li>
+      </ul>
+      <button class="btn" onclick="startQuiz()">Начать тренажер →</button>
+    </div>
+
+    <!-- Экран кейса -->
+    <div id="quizScreen" class="hidden">
+      <div class="case-info">
+        <span class="case-badge" id="caseBadge">Кейс 1 из 6</span>
+        <span id="timerDisplay">⏱ 00:00</span>
+      </div>
+      <h2 class="case-title" id="caseTitle"></h2>
+      <div class="patient-card">
+        <h3 id="patientName"></h3>
+        <p id="patientDescription"></p>
+      </div>
+      <div class="question" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="explanation" id="explanation"></div>
+      <div class="btn-row">
+        <button class="btn" id="checkBtn" onclick="checkAnswer()" disabled>Проверить ответ</button>
+        <button class="btn btn-secondary hidden" id="nextBtn" onclick="nextCase()">Следующий кейс →</button>
+      </div>
+    </div>
+
+    <!-- Экран результатов -->
+    <div id="resultsScreen" class="results-screen">
+      <div class="score-card">
+        <div class="score-label">Ваш результат</div>
+        <div class="score-big" id="finalScore">0/6</div>
+        <div class="score-label" id="percentScore">0%</div>
+        <div class="score-message" id="scoreMessage"></div>
+        <div class="score-label" style="margin-top:12px;">⏱ Время прохождения: <span id="finalTime">00:00</span></div>
+      </div>
+      <h3 style="color:#1e6091; margin-bottom:12px;">📊 Подробный анализ ответов</h3>
+      <div class="analysis-list" id="analysisList"></div>
+      <div class="btn-row" style="justify-content:center; margin-top:30px;">
+        <button class="btn" onclick="restartQuiz()">🔄 Пройти заново</button>
+        <button class="btn btn-secondary" onclick="downloadChecklist()">📥 Скачать чек-лист (PDF)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const cases = [
+  {
+    title: "Кейс №1: Старт терапии",
+    patientName: "Пациент М., 42 года",
+    description: "Диагноз: Псориатический артрит, полиартритическая форма, высокая активность (DAPSA = 32). Поражение кожи (PASI = 12). Получал метотрексат 20 мг/нед в течение 4 месяцев без значимого улучшения. Жалоб на боли в спине, диарею или одышку нет. Скрининг: Диаскинтест отрицательный, КТ ОГК без патологии, HBsAg/ВИЧ/анти-HCV отрицательны, АЛТ/АСТ в норме.",
+    question: "Какова ваша дальнейшая тактика?",
+    options: [
+      "Продолжить метотрексат еще на 3 месяца, так как 4 месяца недостаточно для оценки",
+      "Назначить ингибитор ФНО-α (адалимумаб) или ингибитор ИЛ-17 (секукинумаб), оформив информированное согласие",
+      "Назначить системные глюкокортикоиды в высокой дозе как мостик к ремиссии"
+    ],
+    correct: 1,
+    explanation: "У пациента высокая активность заболевания и неэффективность адекватной дозы csDMARD (метотрексата) в течение ≥3 месяцев. Скрининг на туберкулез и вирусные гепатиты пройден успешно, противопоказаний нет. Согласно клиническим рекомендациям и консенсусу GRAPPA, это прямое показание к назначению ГИБП. Выбор между иФНО-α и иЛ-17 обоснован, так как у пациента нет ВЗК в анамнезе. Системные ГКС при ПсА не рекомендованы из-за риска обострения псориаза при их отмене."
+  },
+  {
+    title: "Кейс №2: Скрытая угроза",
+    patientName: "Пациентка К., 35 лет",
+    description: "ПсА, высокая активность. Планируется назначение ингибитора ФНО-α. При скрининге: Диаскинтест положительный (папула 8 мм). КТ органов грудной клетки: единичные кальцинаты в верхних долях, активных изменений нет. Жалоб на кашель, лихорадку, ночную потливость нет.",
+    question: "Ваши действия?",
+    options: [
+      "Отменить идею ГИБП навсегда, так как у пациентки туберкулез",
+      "Назначить ГИБП немедленно, так как КТ не показывает активной формы, а псориаз сильно снижает качество жизни",
+      "Отложить старт ГИБП, направить к фтизиатру для назначения профилактической терапии латентной ТБ-инфекции, начать ГИБП не ранее чем через 1–2 месяца профилактики"
+    ],
+    correct: 2,
+    explanation: "Положительный Диаскинтест указывает на латентную туберкулезную инфекцию (ЛТБИ). Назначение ГИБП (особенно ингибиторов ФНО-α) без профилактики многократно повышает риск реактивации ТБ и развития диссеминированных форм. Стандартный алгоритм: консультация фтизиатра, старт профилактической терапии (например, изониазид), и только через 1–2 месяца можно безопасно начинать ГИБП под прикрытием."
+  },
+  {
+    title: "Кейс №3: Междисциплинарная ловушка",
+    patientName: "Пациент В., 50 лет",
+    description: "ПсА с осевым поражением (боль в пояснице, ограничение подвижности, МРТ подтверждает сакроилиит) и поражением кожи (PASI = 10). В анамнезе: болезнь Крона в стадии нестойкой ремиссии (последнее обострение год назад).",
+    question: "Какой класс препаратов следует ПРЕДПОЧЕСТЬ или ИЗБЕГАТЬ?",
+    options: [
+      "Предпочесть ингибиторы ИЛ-17 (секукинумаб), так как они отлично работают при осевом ПсА и псориазе",
+      "Избегать ингибиторов ИЛ-17, предпочесть ингибиторы ФНО-α (моноклональные антитела) или ингибиторы ИЛ-12/23, ИЛ-23, так как они эффективны и при ПсА, и при болезни Крона",
+      "Назначить только метотрексат, так как ГИБП при болезни Крона противопоказаны"
+    ],
+    correct: 1,
+    explanation: "Это классическая междисциплинарная ловушка. Хотя ингибиторы ИЛ-17 высокоэффективны при псориатическом спондилоартрите и псориазе кожи, они могут спровоцировать обострение или дебют воспалительных заболеваний кишечника (ВЗК). При сопутствующей болезни Крона препаратами выбора являются ингибиторы ФНО-α (моноклональные антитела), ИЛ-12/23 или ИЛ-23, которые контролируют оба заболевания одновременно."
+  },
+  {
+    title: "Кейс №4: Вторичная неэффективность",
+    patientName: "Пациент Д., 45 лет",
+    description: "ПсА, периферический артрит. Получал адалимумаб (ингибитор ФНО-α) в течение 14 месяцев. Первые 8 месяцев — отличный ответ (DAPSA снизился с 34 до 12). В последние 2 месяца отмечается нарастание суставного синдрома, повышение СРБ с 8 до 24 мг/л. Уровень адалимумаба в крови — низкий, обнаружены антитела к препарату (ADA+). Псориаз кожи стабилен.",
+    question: "Ваша тактика?",
+    options: [
+      "Увеличить дозу адалимумаба в 2 раза и продолжить терапию",
+      "Переключиться на препарат с другим механизмом действия (например, ингибитор ИЛ-17 или JAK-ингибитор)",
+      "Добавить метотрексат к адалимумабу для снижения иммуногенности"
+    ],
+    correct: 1,
+    explanation: "У пациента развилась вторичная потеря эффективности, подтвержденная наличием антител к препарату (ADA+) и низкой концентрацией адалимумаба. В такой ситуации увеличение дозы обычно неэффективно, а добавление метотрексата поздно — антитела уже сформировались. Оптимальная стратегия — switch-терапия на препарат с другим механизмом действия: ингибитор ИЛ-17 (секукинумаб, нетакимаб), ИЛ-23 или JAK-ингибитор (тофацитиниб, упацитиниб). Это соответствует современным рекомендациям EULAR/GRAPPA."
+  },
+  {
+    title: "Кейс №5: Беременность и ГИБП",
+    patientName: "Пациентка А., 29 лет",
+    description: "ПсА, высокая активность. Получает цертолизумаб пегол (ингибитор ФНО-α) с хорошим эффектом в течение 2 лет. Сейчас беременна, срок 8 недель. Обратилась с вопросом о дальнейшей тактике ведения. Соматический статус удовлетворительный, акушерская патология отсутствует.",
+    question: "Ваши рекомендации?",
+    options: [
+      "Немедленно отменить цертолизумаб пегол и перевести на метотрексат в малых дозах как более безопасный препарат при беременности",
+      "Продолжить терапию цертолизумабом пегол на протяжении всей беременности под совместным контролем ревматолога и акушера-гинеколога (препарат минимально проникает через плаценту благодаря отсутствию Fc-фрагмента)",
+      "Отменить ГИБП и сделать перерыв в терапии до окончания грудного вскармливания, чтобы полностью исключить риск для плода"
+    ],
+    correct: 1,
+    explanation: "Цертолизумаб пегол — уникальный ингибитор ФНО-α, не содержащий Fc-фрагмента, поэтому он практически не проникает через плаценту и не определяется в пуповинной крови. Согласно современным рекомендациям (EULAR 2017, ACR 2020), при высокой активности заболевания и хорошем ответе на терапию возможно продолжение цертолизумаба пегол на протяжении всей беременности. Это позволяет избежать тяжелого обострения ПсА, которое негативно влияет и на мать (риск преэклампсии, преждевременных родов), и на плод. Решение принимается совместно с акушером-гинекологом с учетом индивидуального риска. Метотрексат категорически противопоказан во время беременности (тератогенное действие, отмена минимум за 3 месяца до зачатия). Полный отказ от терапии при высокой активности ПсА также неоправдан из-за риска обострения."
+  },
+  {
+    title: "Кейс №6: Экстренная ситуация",
+    patientName: "Пациент С., 58 лет",
+    description: "ПсА. Получает инфликсимаб (ингибитор ФНО-α) в виде внутривенных инфузий. На 5-й минуте очередной инфузии (3-я по счету) у пациента появились: выраженная одышка, чувство стеснения в груди, генерализованная крапивница, АД 85/50 мм рт.ст., ЧСС 118 уд/мин, сатурация 91%.",
+    question: "Ваши немедленные действия?",
+    options: [
+      "Замедлить скорость инфузии в 2 раза и наблюдать пациента, это обычная реакция",
+      "Немедленно прекратить инфузию, ввести адреналин 0.3–0.5 мг в/м, обеспечить доступ к в/в физраствору, вызвать реанимационную бригаду",
+      "Ввести внутривенно преднизолон 120 мг и антигистаминные, продолжив инфузию с медленной скоростью"
+    ],
+    correct: 1,
+    explanation: "У пациента развилась анафилактическая реакция тяжелой степени (анафилаксия с гипотонией и бронхоспазмом). Это неотложное состояние, требующее немедленного прекращения введения препарата. Препаратом первой линии является адреналин (эпинефрин) 0.3–0.5 мг внутримышечно в наружную поверхность бедра. Параллельно: обеспечить в/в доступ, инфузию физраствора, вызвать реанимационную бригаду. Глюкокортикоиды и антигистаминные — препараты второй линии, они не заменяют адреналин и не должны отсрочивать его введение. Продолжение инфузии при анафилаксии категорически запрещено!"
+  }
+];
+
+let currentCase = 0;
+let selectedOption = null;
+let answers = [];
+let startTime = null;
+let timerInterval = null;
+
+function startQuiz() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+  loadCase();
+}
+
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const min = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const sec = (elapsed % 60).toString().padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `⏱ ${min}:${sec}`;
+}
+
+function loadCase() {
+  const c = cases[currentCase];
+  document.getElementById('caseBadge').textContent = `Кейс ${currentCase + 1} из ${cases.length}`;
+  document.getElementById('caseTitle').textContent = c.title;
+  document.getElementById('patientName').textContent = c.patientName;
+  document.getElementById('patientDescription').textContent = c.description;
+  document.getElementById('questionText').textContent = c.question;
+  
+  const optionsContainer = document.getElementById('optionsContainer');
+  optionsContainer.innerHTML = '';
+  const letters = ['А', 'Б', 'В'];
+  c.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<div class="option-letter">${letters[idx]}</div><div class="option-text">${opt}</div>`;
+    div.onclick = () => selectOption(idx, div);
+    optionsContainer.appendChild(div);
+  });
+  
+  document.getElementById('explanation').classList.remove('show', 'correct-exp', 'wrong-exp');
+  document.getElementById('checkBtn').disabled = true;
+  document.getElementById('checkBtn').classList.remove('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  selectedOption = null;
+  
+  const progress = (currentCase / cases.length) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+}
+
+function selectOption(idx, el) {
+  if (document.querySelector('.option.disabled')) return;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedOption = idx;
+  document.getElementById('checkBtn').disabled = false;
+}
+
+function checkAnswer() {
+  if (selectedOption === null) return;
+  const c = cases[currentCase];
+  const options = document.querySelectorAll('.option');
+  options.forEach(o => o.classList.add('disabled'));
+  
+  const isCorrect = selectedOption === c.correct;
+  options[c.correct].classList.add('correct');
+  if (!isCorrect) options[selectedOption].classList.add('wrong');
+  
+  const explanation = document.getElementById('explanation');
+  explanation.classList.add('show');
+  if (isCorrect) {
+    explanation.classList.add('correct-exp');
+    explanation.innerHTML = `<h4>✅ Правильно!</h4><p>${c.explanation}</p>`;
+  } else {
+    explanation.classList.add('wrong-exp');
+    const letters = ['А', 'Б', 'В'];
+    explanation.innerHTML = `<h4>❌ Неверно</h4><p><strong>Ваш ответ:</strong> ${letters[selectedOption]}. ${c.options[selectedOption]}</p><p style="margin-top:8px;"><strong>Правильный ответ:</strong> ${letters[c.correct]}. ${c.options[c.correct]}</p><p style="margin-top:12px;"><strong>Обоснование:</strong> ${c.explanation}</p>`;
+  }
+  
+  answers.push({
+    caseIndex: currentCase,
+    caseTitle: c.title,
+    selected: selectedOption,
+    correct: c.correct,
+    isCorrect: isCorrect,
+    options: c.options,
+    explanation: c.explanation
+  });
+  
+  document.getElementById('checkBtn').classList.add('hidden');
+  document.getElementById('nextBtn').classList.remove('hidden');
+  if (currentCase === cases.length - 1) {
+    document.getElementById('nextBtn').textContent = 'Показать результаты →';
+  }
+}
+
+function nextCase() {
+  currentCase++;
+  if (currentCase >= cases.length) {
+    showResults();
+  } else {
+    loadCase();
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const min = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const sec = (elapsed % 60).toString().padStart(2, '0');
+  
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultsScreen').classList.add('show');
+  document.getElementById('progressFill').style.width = '100%';
+  
+  const correctCount = answers.filter(a => a.isCorrect).length;
+  const percent = Math.round((correctCount / cases.length) * 100);
+  
+  document.getElementById('finalScore').textContent = `${correctCount}/${cases.length}`;
+  document.getElementById('percentScore').textContent = `${percent}%`;
+  document.getElementById('finalTime').textContent = `${min}:${sec}`;
+  
+  let message = '';
+  if (percent === 100) message = '🏆 Превосходно! Вы эксперт в теме ГИБП.';
+  else if (percent >= 80) message = '👍 Отличный результат! Минимальные пробелы.';
+  else if (percent >= 60) message = '📚 Хороший результат, но есть над чем поработать.';
+  else if (percent >= 40) message = '⚠️ Рекомендуется повторить материал курса.';
+  else message = '🚨 Необходимо углубленное изучение темы.';
+  document.getElementById('scoreMessage').textContent = message;
+  
+  const analysisList = document.getElementById('analysisList');
+  analysisList.innerHTML = '';
+  const letters = ['А', 'Б', 'В'];
+  
+  answers.forEach((a, idx) => {
+    const item = document.createElement('div');
+    item.className = 'analysis-item';
+    const headerClass = a.isCorrect ? 'correct-h' : 'wrong-h';
+    const statusIcon = a.isCorrect ? '✅' : '❌';
+    
+    item.innerHTML = `
+      <div class="analysis-header ${headerClass}" onclick="toggleAnalysis(${idx})">
+        <span>${statusIcon} ${a.caseTitle}</span>
+        <span class="arrow" id="arrow-${idx}">▼</span>
+      </div>
+      <div class="analysis-body" id="body-${idx}">
+        <p><strong>Ваш ответ:</strong> <span class="your-answer">${letters[a.selected]}. ${a.options[a.selected]}</span></p>
+        <p><strong>Правильный ответ:</strong> <span class="correct-answer">${letters[a.correct]}. ${a.options[a.correct]}</span></p>
+        <p style="margin-top:10px;"><strong>Обоснование:</strong> ${a.explanation}</p>
+      </div>
+    `;
+    analysisList.appendChild(item);
+  });
+}
+
+function toggleAnalysis(idx) {
+  const body = document.getElementById(`body-${idx}`);
+  const arrow = document.getElementById(`arrow-${idx}`);
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function restartQuiz() {
+  currentCase = 0;
+  selectedOption = null;
+  answers = [];
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('startScreen').classList.remove('hidden');
+  document.getElementById('progressFill').style.width = '0%';
+}
+
+function downloadChecklist() {
+  const content = `ЧЕК-ЛИСТ: Назначение ГИБП/тсБПВП при псориатическом артрите
+
+ЭТАП 1: ПОДТВЕРЖДЕНИЕ ПОКАЗАНИЙ
+[ ] Диагноз ПсА подтвержден (критерии CASPAR)
+[ ] Оценена активность: DAPSA или достижение MDA
+[ ] Неэффективность csDMARD ≥3 месяцев
+[ ] ИЛИ факторы плохого прогноза (эрозии, дактилит, энтезит)
+
+ЭТАП 2: ОБЯЗАТЕЛЬНЫЙ СКРИНИНГ
+[ ] ОАК, биохимия (АЛТ, АСТ, креатинин)
+[ ] СРБ, СОЭ
+[ ] HBsAg, анти-HCV, ВИЧ
+[ ] Диаскинтест/T-SPOT + КТ ОГК
+[ ] ЭКГ, тест на беременность
+
+ЭТАП 3: ВЫБОР ПРЕПАРАТА
+[ ] Периферический артрит + псориаз: иЛ-17, иЛ-23, иФНО-α
+[ ] Осевое поражение (сакроилиит): иФНО-α, иЛ-17
+[ ] Сопутствующее ВЗК: иФНО-α (мАТ), иЛ-12/23, иЛ-23
+  ⚠️ Избегать иЛ-17 при активном ВЗК!
+
+ЭТАП 4: ОСОБЫЕ ГРУППЫ ПАЦИЕНТОВ
+[ ] Беременность: предпочтителен цертолизумаб пегол (возможен на протяжении всей беременности)
+[ ] ЛТБИ: профилактика за 1-2 месяца до старта ГИБП
+[ ] Вакцинация: только до старта ГИБП, живые вакцины запрещены
+
+ЭТАП 5: МОНИТОРИНГ
+[ ] Оценка ответа на 12-16 неделе
+[ ] Лабораторный контроль: 1, 3, 6 мес, далее каждые 6 мес
+[ ] Контроль ТБ: 1 раз в год
+
+© Клинический тренажер по ГИБП при ПсА
+Дата: ${new Date().toLocaleDateString('ru-RU')}
+`;
+  
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Чек-лист_ГИБП_ПсА.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
